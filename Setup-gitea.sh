@@ -1,15 +1,18 @@
 #!/bin/bash
-# setup-gitea.sh - Build and run Gitea locally without manual steps
+# Setup-gitea.sh - Build and run Gitea locally without manual steps
 # Task 02 - PearlThoughts DevOps Internship
 set -e
 
 # Go must be in PATH
 export PATH=$PATH:/usr/local/go/bin
 
-echo "================================================"
+# Reusable separator constant
+SEPARATOR="================================================"
+
+echo "${SEPARATOR}"
 echo " Gitea Automated Setup Script                   "
 echo " Task 02 - PearlThoughts DevOps Internship      "
-echo "================================================"
+echo "${SEPARATOR}"
 echo ""
 
 # -----------------------------------------------------------------------------
@@ -17,23 +20,21 @@ echo ""
 # -----------------------------------------------------------------------------
 echo "[1/6] Verifying project directory..."
 
-# Get the directory where this script is located — no hard-coded paths
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GITEA_DIR="${SCRIPT_DIR}/gitea"
 
 echo "      Script location : ${SCRIPT_DIR}"
 echo "      Gitea source    : ${GITEA_DIR}"
 
-# Check gitea source folder exists with go.mod and Makefile
-if [ ! -d "${GITEA_DIR}" ]; then
-    echo "[ERROR] Gitea source folder not found at: ${GITEA_DIR}"
-    echo "        Copy the gitea folder from task-01 into this directory."
+if [[ ! -d "${GITEA_DIR}" ]]; then
+    echo "[ERROR] Gitea source folder not found at: ${GITEA_DIR}" >&2
+    echo "        Copy the gitea folder from task-01 into this directory." >&2
     exit 1
 fi
 
-if [ ! -f "${GITEA_DIR}/go.mod" ] || [ ! -f "${GITEA_DIR}/Makefile" ]; then
-    echo "[ERROR] ${GITEA_DIR} does not look like a Gitea source folder."
-    echo "        Expected: go.mod and Makefile to be present."
+if [[ ! -f "${GITEA_DIR}/go.mod" ]] || [[ ! -f "${GITEA_DIR}/Makefile" ]]; then
+    echo "[ERROR] ${GITEA_DIR} does not look like a Gitea source folder." >&2
+    echo "        Expected: go.mod and Makefile to be present." >&2
     exit 1
 fi
 
@@ -50,42 +51,42 @@ MISSING=0
 if command -v go &>/dev/null; then
     echo "      Go    : $(go version)"
 else
-    echo "      [MISSING] go is not installed"
+    echo "      [MISSING] go is not installed" >&2
     MISSING=1
 fi
 
 if command -v git &>/dev/null; then
     echo "      Git   : $(git --version)"
 else
-    echo "      [MISSING] git is not installed"
+    echo "      [MISSING] git is not installed" >&2
     MISSING=1
 fi
 
 if command -v make &>/dev/null; then
     echo "      Make  : $(make --version | head -1)"
 else
-    echo "      [MISSING] make is not installed"
+    echo "      [MISSING] make is not installed" >&2
     MISSING=1
 fi
 
 if command -v node &>/dev/null; then
     echo "      Node  : $(node --version)"
 else
-    echo "      [MISSING] node is not installed"
+    echo "      [MISSING] node is not installed" >&2
     MISSING=1
 fi
 
 if command -v pnpm &>/dev/null; then
     echo "      pnpm  : $(pnpm --version)"
 else
-    echo "      [MISSING] pnpm is not installed"
+    echo "      [MISSING] pnpm is not installed" >&2
     MISSING=1
 fi
 
-if [ "${MISSING}" = "1" ]; then
-    echo ""
-    echo "[ERROR] One or more required tools are missing."
-    echo "        Run setup.sh from task-01 to install all dependencies."
+if [[ "${MISSING}" = "1" ]]; then
+    echo "" >&2
+    echo "[ERROR] One or more required tools are missing." >&2
+    echo "        Run setup.sh from task-01 to install all dependencies." >&2
     exit 1
 fi
 
@@ -109,8 +110,8 @@ if lsof -i :3000 &>/dev/null 2>&1; then
     sleep 2
 
     if lsof -i :3000 &>/dev/null 2>&1; then
-        echo "[ERROR] Port 3000 is still in use."
-        echo "        Run manually: sudo kill \$(lsof -t -i:3000)"
+        echo "[ERROR] Port 3000 is still in use." >&2
+        echo "        Run manually: sudo kill \$(lsof -t -i:3000)" >&2
         exit 1
     fi
 
@@ -132,7 +133,7 @@ echo ""
 
 # Install frontend dependencies
 echo "      Installing frontend dependencies (pnpm install)..."
-pnpm install
+pnpm install --ignore-scripts
 echo "      Frontend dependencies installed."
 echo ""
 
@@ -143,7 +144,6 @@ echo "      Frontend build complete."
 echo ""
 
 # Build backend binary
-# TAGS=bindata embeds all templates into the binary
 echo "      Building backend binary (TAGS=bindata make backend)..."
 echo "      This may take a few minutes — please wait..."
 echo ""
@@ -159,14 +159,14 @@ echo "[5/6] Verifying Gitea binary..."
 
 BINARY="${GITEA_DIR}/gitea"
 
-if [ ! -f "${BINARY}" ]; then
-    echo "[ERROR] Binary not found at: ${BINARY}"
-    echo "        The build may have failed. Check output above."
+if [[ ! -f "${BINARY}" ]]; then
+    echo "[ERROR] Binary not found at: ${BINARY}" >&2
+    echo "        The build may have failed. Check output above." >&2
     exit 1
 fi
 
-if [ ! -x "${BINARY}" ]; then
-    echo "[ERROR] Binary exists but is not executable: ${BINARY}"
+if [[ ! -x "${BINARY}" ]]; then
+    echo "[ERROR] Binary exists but is not executable: ${BINARY}" >&2
     exit 1
 fi
 
@@ -180,10 +180,10 @@ echo ""
 # -----------------------------------------------------------------------------
 echo "[6/6] Starting Gitea web server..."
 echo ""
-echo "================================================"
+echo "${SEPARATOR}"
 echo " Gitea built successfully!"
 echo " Starting Gitea on http://localhost:3000"
-echo "================================================"
+echo "${SEPARATOR}"
 echo ""
 
 "${BINARY}" web
